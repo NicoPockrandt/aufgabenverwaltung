@@ -1,4 +1,5 @@
 <script setup>
+// Kopfzeile auf jeder Seite: Logo, Hell/Dunkel und Logout (nur wenn jemand angemeldet ist).
 import { useRouter } from 'vue-router'
 import { abmelden, benutzer } from '../auth'
 import ThemeController from './ThemeController.vue'
@@ -20,7 +21,7 @@ async function logout() {
       </router-link>
       <div class="flex items-center gap-2">
         <ThemeController />
-        <button v-if="benutzer" type="button" class="btn btn-outline btn-error" @click="logout">
+        <button v-if="benutzer" type="button" class="btn btn-outline btn-error text-base" @click="logout">
           Logout
         </button>
       </div>

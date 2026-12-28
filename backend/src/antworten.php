@@ -105,16 +105,16 @@ function antwortHochladen(): never
 /** GET /api/antworten: alle abgegebenen Antworten, nur für Admins */
 function antwortenAuflisten(): never
 {
-    $db = Database::connection();
     adminErforderlich();
+    $db = Database::connection();
 
     // Zwei JOINs, damit in der Liste Namen statt Nummern stehen.
     // TIMESTAMPDIFF rechnet die Bearbeitungszeit in Minuten aus.
     // answer_at IS NOT NULL: nur Abgegebenes, keine angefangenen Aufgaben.
     $antworten = $db->query('SELECT a.answer_id, a.answer_at, u.first_name, u.last_name, t.name AS aufgabe,
-                    TIMESTAMPDIFF(MINUTE, a.started_at, a.answer_at) AS minuten
+            TIMESTAMPDIFF(MINUTE, a.started_at, a.answer_at) AS minuten
             FROM answer a INNER JOIN user u ON a.user_id = u.user_id
-            INNER JOIN task t ON a.task_id = t.task_Id
+            INNER JOIN task t ON a.task_id = t.task_id
             WHERE a.answer_at IS NOT NULL
             ORDER BY a.answer_at DESC')->fetchAll();
 

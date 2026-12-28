@@ -1,4 +1,5 @@
 <script setup>
+// Adminbereich: Tabelle mit allen abgegebenen Antworten.
 import { onMounted, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import api from '../api'
@@ -7,6 +8,7 @@ import AdminNavi from '../components/AdminNavi.vue'
 const antworten = ref(null) // null = noch nicht geladen
 const fehler = ref('')
 
+// onMounted läuft einmal, sobald die Seite angezeigt wird.
 onMounted(async () => {
   try {
     const { data } = await api.get('/antworten')
@@ -33,16 +35,16 @@ function dauer(minuten) {
     <AdminNavi />
 
     <!-- DaisyUI-Komponenten: alert, card, table, btn -->
-    <div v-if="fehler" role="alert" class="alert alert-error">
+    <div v-if="fehler" role="alert" class="alert alert-error text-base font-medium">
       <Icon icon="tabler:alert-circle" width="24" />
       <span>{{ fehler }}</span>
     </div>
 
     <div v-else-if="antworten" class="card border border-base-300 bg-base-200 shadow-xl">
-      <div class="card-body">
+      <div class="card-body text-base">
         <p v-if="antworten.length === 0" class="opacity-80">Noch keine Antworten abgegeben.</p>
         <div v-else class="overflow-x-auto">
-          <table class="table">
+          <table class="table text-base">
             <thead>
               <tr>
                 <th>Teilnehmer</th>
@@ -62,7 +64,7 @@ function dauer(minuten) {
                   <a
                     :href="`/api/antworten/pdf?id=${antwort.answer_id}`"
                     target="_blank"
-                    class="btn btn-primary btn-sm whitespace-nowrap"
+                    class="btn btn-primary btn-sm text-sm whitespace-nowrap"
                     :aria-label="`Antwort öffnen: ${antwort.first_name} ${antwort.last_name}, ${antwort.aufgabe}`"
                   >
                     <Icon icon="tabler:external-link" width="18" />

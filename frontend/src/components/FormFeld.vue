@@ -14,13 +14,13 @@ defineProps({
 
 // Verbindet das Feld mit v-model in der View, die es benutzt.
 const wert = defineModel({ type: String, required: true })
-const id = useId()
+const id = useId() // eindeutige ID, damit Beschriftung und Fehlertext zum richtigen Feld gehören
 </script>
 
 <template>
   <div class="fieldset content-start py-0">
-    <label :for="id" class="fieldset-legend text-sm">{{ label }}</label>
-    <div class="input w-full" :class="{ 'input-error': fehler }">
+    <label :for="id" class="fieldset-legend text-base">{{ label }}</label>
+    <div class="input w-full text-base" :class="{ 'input-error': fehler }">
       <Icon :icon="icon" class="shrink-0 opacity-60" width="18" />
       <input
         :id="id"
@@ -31,6 +31,6 @@ const id = useId()
         :aria-describedby="fehler ? `${id}-fehler` : undefined"
       />
     </div>
-    <p v-if="fehler" :id="`${id}-fehler`" class="fehlertext text-sm">{{ fehler }}</p>
+    <p v-if="fehler" :id="`${id}-fehler`" class="fehlertext text-base">{{ fehler }}</p>
   </div>
 </template>

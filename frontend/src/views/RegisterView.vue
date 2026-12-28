@@ -1,9 +1,11 @@
 <script setup>
+// Neues Konto anlegen. Nach Erfolg erscheint statt des Formulars der Knopf zum Login.
 import { reactive, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import api from '../api'
 import FormFeld from '../components/FormFeld.vue'
 
+// reactive hält alle Eingaben in einem Objekt zusammen.
 const form = reactive({
   vorname: '',
   nachname: '',
@@ -17,7 +19,7 @@ const form = reactive({
 const felder = ref({}) // Fehlermeldungen pro Feld
 const fehler = ref('') // allgemeine Fehlermeldung
 const erfolg = ref('')
-const laedt = ref(false)
+const laedt = ref(false) // sperrt den Knopf, solange die Anfrage läuft
 
 async function absenden() {
   felder.value = {}
@@ -57,22 +59,22 @@ async function absenden() {
   <section class="mx-auto my-10 w-full max-w-2xl px-4">
     <!-- DaisyUI-Komponenten: card, alert, btn, link, loading -->
     <div class="card border border-base-300 bg-base-200 shadow-xl">
-      <div class="card-body gap-6 sm:p-10">
+      <div class="card-body text-base gap-6 sm:p-10">
         <header>
           <h1 class="text-3xl font-bold text-primary">Registrieren</h1>
           <p class="mt-1 opacity-80">Leg dein Konto an, um Aufgaben zu bearbeiten.</p>
         </header>
 
         <template v-if="erfolg">
-          <div role="status" class="alert alert-info">
+          <div role="status" class="alert alert-success text-base font-medium">
             <Icon icon="tabler:circle-check" width="24" />
             <span>{{ erfolg }}</span>
           </div>
-          <router-link to="/login" class="btn btn-primary">Zum Login</router-link>
+          <router-link to="/login" class="btn btn-primary text-base">Zum Login</router-link>
         </template>
 
         <form v-else novalidate class="flex flex-col gap-6" @submit.prevent="absenden">
-          <div v-if="fehler" role="alert" class="alert alert-error">
+          <div v-if="fehler" role="alert" class="alert alert-error text-base font-medium">
             <Icon icon="tabler:alert-circle" width="24" />
             <span>{{ fehler }}</span>
           </div>
@@ -88,7 +90,7 @@ async function absenden() {
             <FormFeld v-model="form.passwortWiederholen" label="Passwort wiederholen" icon="tabler:lock" type="password" autocomplete="new-password" :fehler="felder.passwortWiederholen" />
           </div>
 
-          <button type="submit" class="btn btn-primary btn-block" :disabled="laedt">
+          <button type="submit" class="btn btn-primary text-base btn-block" :disabled="laedt">
             <span v-if="laedt" class="loading loading-spinner"></span>
             Konto anlegen
           </button>

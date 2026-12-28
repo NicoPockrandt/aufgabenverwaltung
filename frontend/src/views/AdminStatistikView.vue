@@ -1,4 +1,5 @@
 <script setup>
+// Adminbereich: Startseite mit den wichtigsten Zahlen. Jede Kachel führt zur passenden Seite.
 import { onMounted, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import api from '../api'
@@ -7,6 +8,7 @@ import AdminNavi from '../components/AdminNavi.vue'
 const zahlen = ref(null) // null = noch nicht geladen
 const fehler = ref('')
 
+// onMounted läuft einmal, sobald die Seite angezeigt wird.
 onMounted(async () => {
   try {
     const { data } = await api.get('/statistik')
@@ -23,7 +25,7 @@ onMounted(async () => {
     <AdminNavi />
 
     <!-- DaisyUI-Komponenten: alert, stats -->
-    <div v-if="fehler" role="alert" class="alert alert-error">
+    <div v-if="fehler" role="alert" class="alert alert-error text-base font-medium">
       <Icon icon="tabler:alert-circle" width="24" />
       <span>{{ fehler }}</span>
     </div>

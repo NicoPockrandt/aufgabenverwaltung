@@ -2,6 +2,7 @@
 // Wechselt zwischen den Seiten im Adminbereich. DaisyUI-Komponente: tabs (tabs-box)
 import { Icon } from '@iconify/vue'
 
+// Ein neuer Reiter braucht nur eine neue Zeile. active-class unten markiert die offene Seite.
 const seiten = [
   { ziel: '/admin', name: 'Übersicht', icon: 'tabler:chart-bar' },
   { ziel: '/admin/aufgaben', name: 'Aufgaben', icon: 'tabler:file-text' },
@@ -16,7 +17,7 @@ const seiten = [
       v-for="seite in seiten"
       :key="seite.ziel"
       :to="seite.ziel"
-      class="tab gap-2 font-semibold"
+      class="tab gap-2 text-base font-semibold"
       active-class="tab-active bg-primary text-primary-content"
     >
       <Icon :icon="seite.icon" width="18" class="hidden sm:block" />

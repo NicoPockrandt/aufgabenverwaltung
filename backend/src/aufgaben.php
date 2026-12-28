@@ -102,6 +102,7 @@ function aufgabeLoeschen(): never
     $id = (int) feld($_GET, 'id');
     $db = Database::connection();
 
+    // Erst die Datei zur Aufgabe holen: Nach dem Löschen wäre der Pfad nicht mehr bekannt.
     $abfrage = $db->prepare('SELECT f.task_file_id, f.file_path
                              FROM task t
                              JOIN task_file f ON f.task_file_id = t.task_file_id
@@ -122,6 +123,7 @@ function aufgabeLoeschen(): never
     $pfade = $abfrage->fetchAll(PDO::FETCH_COLUMN);
     $pfade[] = $datei['file_path'];
 
+    // Transaktion: Beide Einträge verschwinden zusammen oder gar nicht.
     $db->beginTransaction();
     try {
         // Erst die Aufgabe, dann ihre Datei: task verweist per Fremdschlüssel auf task_file.

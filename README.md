@@ -6,13 +6,51 @@ Datenbankentwurf von damals.
 
 Teilnehmer bearbeiten Aufgaben digital statt auf Papier: PDF ansehen, Lösung als PDF
 hochladen. Ausbilder verwalten Aufgaben und Benutzer, sehen die Antworten ein und haben
-eine Übersicht mit den wichtigsten Zahlen. Was noch fehlt, steht unter [Stand](#stand).
+eine Übersicht mit den wichtigsten Zahlen.
+
+## Screenshots
+
+**Aufgabe bearbeiten:** oben die Aufgabe als PDF, darunter die eigene Antwort
+
+![Aufgabenseite mit PDF und abgegebener Antwort](doku/screenshots/aufgabe.png)
+
+**Übersicht für Ausbilder**
+
+![Übersicht mit Anzahl der Aufgaben, Antworten und Benutzer](doku/screenshots/admin_uebersicht.png)
+
+<details>
+<summary>Weitere Ansichten</summary>
+
+**Aufgabenliste der Teilnehmer**
+
+![Dashboard mit sechs Aufgaben](doku/screenshots/dashboard.png)
+
+**Aufgaben verwalten**
+
+![Formular für neue Aufgaben und Liste aller Aufgaben](doku/screenshots/admin_aufgaben.png)
+
+**Antworten einsehen**
+
+![Tabelle mit Teilnehmer, Aufgabe, Abgabe und Bearbeitungszeit](doku/screenshots/admin_antworten.png)
+
+**Benutzer verwalten**
+
+![Tabelle mit Rolle und Status der Benutzer](doku/screenshots/admin_benutzer.png)
+
+</details>
 
 ## Technik
 
 - **Frontend:** Vue.js 3, Vite, Tailwind CSS, DaisyUI, Axios
 - **Backend:** REST-API in PHP ohne Framework, PDO
 - **Datenbank:** MySQL oder MariaDB
+
+## Entstehung
+
+Der Neuaufbau ist mit KI-Unterstützung entstanden: Oberfläche und Grundgerüst mit Claude.
+Zentrale Teile des Backends habe ich selbst programmiert, unter anderem Registrierung,
+Login, Adminprüfung und das Speichern von Aufgaben und Antworten. Claude hat dabei zum Teil
+Vorgaben gemacht. Den Code von Claude habe ich geprüft und getestet.
 
 ## Einrichten (Windows mit XAMPP)
 
@@ -56,4 +94,4 @@ Der Projektpfad darf kein `#` enthalten, sonst bricht Vite beim Bauen ab.
 - [x] 2. Registrieren, Login, Rollen (mit Prüfung auf dem Server)
 - [x] 3. Aufgaben ansehen und Antworten als PDF hochladen
 - [x] 4. Admin: Aufgaben, Benutzer, Antworten, Statistik
-- [ ] 5. Tests nach dem Testplan von 2025, Abschluss
+- [x] 5. Tests nach dem Testplan von 2025, siehe [Testprotokoll](doku/testprotokoll.md)

@@ -1,4 +1,5 @@
 <script setup>
+// Login mit E-Mail und Passwort. Danach geht es weiter zum Dashboard.
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
@@ -9,7 +10,7 @@ const router = useRouter()
 const email = ref('')
 const passwort = ref('')
 const fehler = ref('')
-const laedt = ref(false)
+const laedt = ref(false) // sperrt den Knopf, solange die Anfrage läuft
 
 async function absenden() {
   fehler.value = ''
@@ -29,14 +30,14 @@ async function absenden() {
   <section class="mx-auto my-10 w-full max-w-md px-4">
     <!-- DaisyUI-Komponenten: card, alert, btn, link, loading -->
     <div class="card border border-base-300 bg-base-200 shadow-xl">
-      <div class="card-body gap-6 sm:p-10">
+      <div class="card-body text-base gap-6 sm:p-10">
         <header>
           <h1 class="text-3xl font-bold text-primary">Login</h1>
           <p class="mt-1 opacity-80">Schön, dass du wieder da bist.</p>
         </header>
 
         <form novalidate class="flex flex-col gap-6" @submit.prevent="absenden">
-          <div v-if="fehler" role="alert" class="alert alert-error">
+          <div v-if="fehler" role="alert" class="alert alert-error text-base font-medium">
             <Icon icon="tabler:alert-circle" width="24" />
             <span>{{ fehler }}</span>
           </div>
@@ -46,7 +47,7 @@ async function absenden() {
             <FormFeld v-model="passwort" label="Passwort" icon="tabler:lock" type="password" autocomplete="current-password" />
           </div>
 
-          <button type="submit" class="btn btn-primary btn-block" :disabled="laedt">
+          <button type="submit" class="btn btn-primary text-base btn-block" :disabled="laedt">
             <span v-if="laedt" class="loading loading-spinner"></span>
             Einloggen
           </button>

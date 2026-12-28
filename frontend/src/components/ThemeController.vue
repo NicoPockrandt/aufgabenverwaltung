@@ -1,4 +1,5 @@
 <script setup>
+// Schaltet zwischen hellem und dunklem Design um und merkt sich die Wahl im Browser.
 import { ref, watchEffect } from 'vue'
 import { Icon } from '@iconify/vue'
 
@@ -23,7 +24,7 @@ function umschalten() {
 <template>
   <button
     type="button"
-    class="btn btn-ghost btn-circle tooltip tooltip-bottom before:text-base before:font-semibold"
+    class="btn btn-ghost btn-circle tooltip tooltip-left before:text-base before:font-semibold"
     :aria-label="dunkel ? 'Helles Design einschalten' : 'Dunkles Design einschalten'"
     :data-tip="dunkel ? 'Helles Design' : 'Dunkles Design'"
     @click="umschalten"

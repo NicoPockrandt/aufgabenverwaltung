@@ -1,14 +1,15 @@
 <script setup>
+// Adminbereich: Rolle ändern, Konten sperren und entsperren.
 import { onMounted, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import api from '../api'
-import { benutzer as ich } from '../auth'
+import { benutzer as ich } from '../auth' // der angemeldete Admin
 import AdminNavi from '../components/AdminNavi.vue'
 
 const konten = ref(null) // null = noch nicht geladen
 const fehler = ref('')
 const erfolg = ref('')
-const speichert = ref(false)
+const speichert = ref(false) // sperrt die Eingaben, solange gespeichert wird
 const stand = ref(0) // ändert sich nach jedem Speichern und baut die Tabelle neu auf
 
 async function laden() {
@@ -57,19 +58,19 @@ async function aendern(konto, rolle, aktiv) {
     <AdminNavi />
 
     <!-- DaisyUI-Komponenten: alert, card, table, select, toggle, badge -->
-    <div v-if="fehler" role="alert" class="alert alert-error">
+    <div v-if="fehler" role="alert" class="alert alert-error text-base font-medium">
       <Icon icon="tabler:alert-circle" width="24" />
       <span>{{ fehler }}</span>
     </div>
-    <div v-if="erfolg" role="status" class="alert alert-info">
+    <div v-if="erfolg" role="status" class="alert alert-success text-base font-medium">
       <Icon icon="tabler:circle-check" width="24" />
       <span>Gespeichert. {{ erfolg }}</span>
     </div>
 
     <div v-if="konten" class="card border border-base-300 bg-base-200 shadow-xl">
-      <div class="card-body">
+      <div class="card-body text-base">
         <div class="overflow-x-auto">
-          <table class="table">
+          <table class="table text-base">
             <thead>
               <tr>
                 <th>Name</th>
@@ -83,15 +84,15 @@ async function aendern(konto, rolle, aktiv) {
                 <td>
                   <p class="font-semibold">
                     {{ konto.first_name }} {{ konto.last_name }}
-                    <span v-if="konto.user_id === ich?.user_id" class="badge badge-secondary badge-sm">Du</span>
+                    <span v-if="konto.user_id === ich?.user_id" class="badge badge-secondary text-base font-bold">Du</span>
                   </p>
                   <p class="opacity-80">{{ konto.username }}</p>
                 </td>
                 <td>{{ konto.email }}</td>
                 <td>
-                  <!-- Das eigene Konto ist gesperrt. Die echte Prüfung macht der Server. -->
+                  <!-- Beim eigenen Konto sind die Felder deaktiviert. Die echte Prüfung macht der Server. -->
                   <select
-                    class="select select-sm w-28"
+                    class="select w-32 text-base"
                     :value="konto.rolle"
                     :disabled="speichert || konto.user_id === ich?.user_id"
                     :aria-label="`Rolle von ${konto.username}`"

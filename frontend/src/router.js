@@ -3,6 +3,8 @@ import { benutzer, benutzerLaden } from './auth'
 import HomeView from './views/HomeView.vue'
 
 // Eine Route verbindet eine Adresse mit der View, die dort angezeigt wird.
+// import() lädt eine View erst, wenn man sie öffnet. Das macht den ersten Aufruf schneller.
+// Unter meta steht, wer die Seite sehen darf. Ausgewertet wird das unten in beforeEach.
 const routes = [
   { path: '/', name: 'home', component: HomeView },
   { path: '/login', name: 'login', component: () => import('./views/LoginView.vue') },
@@ -14,7 +16,7 @@ const routes = [
     meta: { nurAngemeldet: true },
   },
   {
-    path: '/aufgaben/:id',
+    path: '/aufgaben/:id', // :id steht für die Nummer der Aufgabe, z. B. /aufgaben/3
     name: 'aufgabe',
     component: () => import('./views/AufgabeView.vue'),
     meta: { nurAngemeldet: true },

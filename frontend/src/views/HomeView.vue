@@ -8,15 +8,15 @@ import heldenbild from '../assets/werde_fachinformatiker.jpg'
 <template>
   <div class="m-5 bg-base-200">
     <section class="hero py-10">
-      <div class="hero-content flex-col gap-10 lg:flex-row-reverse">
+      <div class="hero-content flex-col gap-10 xl:flex-row-reverse">
         <img
           :src="heldenbild"
           class="w-full max-w-sm rounded-lg shadow-2xl"
           alt="Graffiti mit dem Schriftzug Werde Fachinformatiker"
         />
         <div>
-          <h1 class="text-4xl font-bold text-primary md:text-6xl">Werde Fachinformatiker...</h1>
-          <p class="mb-2 text-3xl font-bold text-secondary md:text-5xl">haben Sie gesagt.</p>
+          <h1 class="text-3xl font-bold text-primary sm:text-4xl md:text-6xl">Werde Fachinformatiker...</h1>
+          <p class="mb-2 text-2xl font-bold text-secondary sm:text-3xl md:text-5xl">haben Sie gesagt.</p>
           <div class="mt-10 flex flex-wrap gap-5">
             <router-link v-if="benutzer" to="/dashboard" class="btn btn-primary btn-lg text-xl font-bold">
               Zu meinen Aufgaben
@@ -51,7 +51,7 @@ import heldenbild from '../assets/werde_fachinformatiker.jpg'
           </svg>
           <Icon icon="fluent-emoji:mobile-phone" width="90" />
         </figure>
-        <div class="card-body">
+        <div class="card-body text-base">
           <h2 class="card-title text-3xl text-primary">Papier oder digital?</h2>
           <p class="text-lg">Bearbeite deine Aufgaben digital statt auf Papier.</p>
           <p class="text-lg">

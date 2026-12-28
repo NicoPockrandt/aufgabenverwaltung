@@ -52,7 +52,7 @@ function registrieren(array $daten): never
     // mb_strlen zählt Zeichen, strlen zählt Bytes. Die Obergrenze sind 72 Bytes,
     // weil bcrypt (steckt hinter PASSWORD_DEFAULT) alles danach ignoriert.
     if (mb_strlen($passwort) < 8 || strlen($passwort) > 72) {
-        $fehler['passwort'] = 'Bitte gib mindestens 8 Zeichen und höchsten 72 Zeichen ein.';
+        $fehler['passwort'] = 'Bitte gib mindestens 8 Zeichen und höchstens 72 Zeichen ein.';
     }
 
     // Alle Fehler auf einmal melden, damit man nicht Feld für Feld nachbessern muss.

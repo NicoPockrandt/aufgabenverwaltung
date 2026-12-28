@@ -11,6 +11,7 @@ defineProps({
 // Die Liste meldet nur, was geklickt wurde. Was dann passiert, entscheidet die View.
 defineEmits(['umbenennen', 'loeschen'])
 
+// Aus "2026-12-28 12:00:00" wird "28.12.2026". Das T macht daraus ein gültiges ISO-Datum.
 function datum(wert) {
   return new Date(wert.replace(' ', 'T')).toLocaleDateString('de-DE')
 }
@@ -18,7 +19,7 @@ function datum(wert) {
 
 <template>
   <!-- DaisyUI-Komponenten: alert, list, btn, tooltip -->
-  <div v-if="fehler" role="alert" class="alert alert-error">
+  <div v-if="fehler" role="alert" class="alert alert-error text-base font-medium">
     <Icon icon="tabler:alert-circle" width="24" />
     <span>{{ fehler }}</span>
   </div>
@@ -27,15 +28,15 @@ function datum(wert) {
     <li v-for="aufgabe in aufgaben" :key="aufgabe.task_id" class="list-row items-center px-0">
       <Icon icon="tabler:file-text" width="28" class="text-primary" />
       <div class="min-w-0">
-        <p class="font-semibold wrap-anywhere">{{ aufgabe.name }}</p>
-        <p class="text-sm opacity-80 wrap-anywhere">
+        <p class="text-lg font-semibold wrap-anywhere">{{ aufgabe.name }}</p>
+        <p class="text-base opacity-80 wrap-anywhere">
           {{ aufgabe.file_name }} · {{ datum(aufgabe.uploaded_at) }}
         </p>
       </div>
       <router-link
         v-if="bearbeiten"
         :to="{ name: 'aufgabe', params: { id: aufgabe.task_id } }"
-        class="btn btn-primary btn-sm"
+        class="btn btn-primary btn-sm text-sm"
         :aria-label="`Bearbeiten: ${aufgabe.name}`"
       >
         Bearbeiten
@@ -44,7 +45,7 @@ function datum(wert) {
         <a
           :href="`/api/aufgaben/pdf?id=${aufgabe.task_id}`"
           target="_blank"
-          class="btn btn-primary btn-sm"
+          class="btn btn-primary btn-sm text-sm"
           :aria-label="`PDF öffnen: ${aufgabe.name}`"
         >
           <Icon icon="tabler:external-link" width="18" />

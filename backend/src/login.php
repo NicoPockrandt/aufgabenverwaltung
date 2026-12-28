@@ -37,7 +37,7 @@ function anmelden(array $daten): never
     antwort(['benutzer' => aktuellerBenutzer()]);
 }
 
-/** POST /api/logout */
+/** POST /api/logout: leert die Session und löscht sie auf dem Server */
 function abmelden(): never
 {
     $_SESSION = [];
