@@ -7,6 +7,9 @@ import graffiti from '../assets/werde_fachinformatiker.jpg'
 import schreibtisch from '../assets/schreibtisch.svg'
 import serverraum from '../assets/serverraum.svg'
 
+// In der öffentlichen Demo: Hinweis statt Registrieren
+const demo = !!import.meta.env.VITE_DEMO
+
 const bilder = [
   { src: graffiti, alt: 'Graffiti mit dem Schriftzug Werde Fachinformatiker' },
   { src: schreibtisch, alt: 'Schreibtisch bei Nacht mit Monitor, Kaffeetassen und Quietscheente' },
@@ -28,11 +31,15 @@ const bilder = [
             </router-link>
             <template v-else>
               <router-link to="/login" class="btn btn-primary btn-lg text-xl font-bold">
-                Login
+                {{ demo ? 'Demo ausprobieren' : 'Login' }}
               </router-link>
-              <router-link to="/register" class="btn btn-secondary btn-lg text-xl font-bold">
+              <router-link v-if="!demo" to="/register" class="btn btn-secondary btn-lg text-xl font-bold">
                 Registrieren
               </router-link>
+              <p v-if="demo" class="basis-full max-w-md opacity-80">
+                Das ist eine Demo mit Beispieldaten. Du kannst dich als Ausbilder oder Teilnehmer umsehen,
+                Speichern ist abgeschaltet.
+              </p>
             </template>
           </div>
         </div>
