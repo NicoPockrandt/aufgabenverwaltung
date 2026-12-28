@@ -73,6 +73,9 @@ try {
         case 'POST /api/aufgaben':
             aufgabeAnlegen();
 
+        case 'GET /api/aufgaben/pdf':
+            aufgabePdf();
+
         default:
             antwort(['fehler' => 'Endpunkt nicht gefunden'], 404);
     }

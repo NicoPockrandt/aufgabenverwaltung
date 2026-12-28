@@ -73,6 +73,62 @@ function aufgabeAnlegen(): never
     antwort(['meldung' => 'Die Aufgabe wurde angelegt.'], 201);
 }
 
+/** GET /api/aufgaben/pdf?id=3: die PDF einer Aufgabe, für jeden angemeldeten Benutzer */
+function aufgabePdf(): never
+{
+    // Diese Adresse öffnet der Browser direkt, deshalb Login-Seite statt JSON-Meldung.
+    if (aktuellerBenutzer() === null) {
+        header('Location: /login');
+        exit;
+    }
+    $id = (int) feld($_GET, 'id'); // was hinter ?id= in der Adresse steht
+    $db = Database::connection();
+
+    // TODO 1: Die Datei zu dieser Aufgabe laden und in $datei speichern (eine Zeile oder false).
+    //         SELECT f.file_name, f.file_path
+    //         FROM task t
+    //         JOIN task_file f ON f.task_file_id = t.task_file_id
+    //         WHERE t.task_id = :id
+    //         - Die ID kommt von außen, also prepare() und execute()
+    $abfrage = $db->prepare('SELECT f.file_name, f.file_path
+                        FROM task t
+                        JOIN task_file f ON f.task_file_id = t.task_file_id
+                        WHERE t.task_id = :id');
+    $abfrage->execute([
+        'id' => $id
+    ]);
+    $datei = $abfrage->fetch();
+
+    if ($datei === false) {
+        antwort(['fehler' => 'Diese Aufgabe gibt es nicht.'], 404);
+    }
+
+
+    // TODO 2: Abbrechen, wenn es die Aufgabe nicht gibt ($datei ist dann false).
+    //         - Antwort: ['fehler' => 'Diese Aufgabe gibt es nicht.'] mit Status 404
+
+
+    // Wenn TODO 1 und 2 fertig sind: diese Zeile löschen und die darunter aktivieren.
+    //antwort(['fehler' => 'Die PDF-Anzeige ist noch nicht fertig programmiert.'], 501);
+    pdfSenden($datei['file_path'], $datei['file_name']);
+}
+
+/** Schickt eine PDF aus dem Upload-Ordner an den Browser und beendet die Anfrage. */
+function pdfSenden(string $pfad, string $anzeigename): never
+{
+    $datei = UPLOAD_ORDNER . '/' . $pfad;
+    if (!is_file($datei)) {
+        throw new RuntimeException("Datei fehlt im Upload-Ordner: $pfad");
+    }
+    header('Content-Type: application/pdf');
+    header('Content-Length: ' . filesize($datei));
+    header('X-Content-Type-Options: nosniff'); // der Browser soll den Dateityp nicht selbst raten
+    // inline = im Browser anzeigen statt herunterladen. rawurlencode macht Umlaute im Namen möglich.
+    header("Content-Disposition: inline; filename*=UTF-8''" . rawurlencode($anzeigename));
+    readfile($datei);
+    exit;
+}
+
 /** Prüft eine hochgeladene Datei. Gibt eine Meldung zurück oder null, wenn alles passt. */
 function pdfFehler(?array $datei): ?string
 {

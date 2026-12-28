@@ -2,6 +2,7 @@
 import { onMounted, ref, useTemplateRef } from 'vue'
 import { Icon } from '@iconify/vue'
 import api from '../api'
+import AufgabenListe from '../components/AufgabenListe.vue'
 import FormFeld from '../components/FormFeld.vue'
 
 // Liste
@@ -53,10 +54,6 @@ async function hochladen() {
     laedt.value = false
   }
 }
-
-function datum(wert) {
-  return new Date(wert.replace(' ', 'T')).toLocaleDateString('de-DE')
-}
 </script>
 
 <template>
@@ -64,7 +61,7 @@ function datum(wert) {
     <h1 class="text-3xl font-bold text-primary">Aufgabenverwaltung</h1>
 
     <div class="grid items-start gap-8 lg:grid-cols-[2fr_3fr]">
-      <!-- DaisyUI-Komponenten: aura, card, alert, fieldset, file-input, btn, list -->
+      <!-- DaisyUI-Komponenten: aura, card, alert, fieldset, file-input, btn -->
       <!-- aura-dual: zwei grüne Lichtstreifen in der Textfarbe, zeigt "hier kannst du etwas erstellen" -->
       <div class="aura aura-dual aura-xl block text-green-500">
         <form novalidate class="card bg-base-200 text-base-content" @submit.prevent="hochladen">
@@ -110,22 +107,7 @@ function datum(wert) {
       <div class="card border border-base-300 bg-base-200 shadow-xl">
         <div class="card-body">
           <h2 class="card-title">Alle Aufgaben</h2>
-          <div v-if="listenFehler" role="alert" class="alert alert-error">
-            <Icon icon="tabler:alert-circle" width="24" />
-            <span>{{ listenFehler }}</span>
-          </div>
-          <p v-else-if="aufgaben.length === 0" class="opacity-80">Noch keine Aufgaben angelegt.</p>
-          <ul v-else class="list">
-            <li v-for="aufgabe in aufgaben" :key="aufgabe.task_id" class="list-row items-center px-0">
-              <Icon icon="tabler:file-text" width="28" class="text-primary" />
-              <div class="min-w-0">
-                <p class="font-semibold wrap-anywhere">{{ aufgabe.name }}</p>
-                <p class="text-sm opacity-80 wrap-anywhere">
-                  {{ aufgabe.file_name }} · {{ datum(aufgabe.uploaded_at) }}
-                </p>
-              </div>
-            </li>
-          </ul>
+          <AufgabenListe :aufgaben="aufgaben" :fehler="listenFehler" />
         </div>
       </div>
     </div>
