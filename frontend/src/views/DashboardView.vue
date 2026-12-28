@@ -26,8 +26,8 @@ onMounted(async () => {
         Du bist angemeldet als <strong>{{ benutzer.username }}</strong>
         <span class="badge badge-secondary ml-2">{{ benutzer.rolle }}</span>
       </p>
-      <router-link v-if="benutzer.rolle === 'Admin'" to="/admin/aufgaben" class="btn btn-primary mt-6">
-        Zur Aufgabenverwaltung
+      <router-link v-if="benutzer.rolle === 'Admin'" to="/admin" class="btn btn-primary mt-6">
+        Zum Adminbereich
       </router-link>
     </div>
 

@@ -84,10 +84,7 @@ function aufgabeUmbenennen(array $daten): never
         antwort(['fehler' => 'Bitte einen Namen mit höchstens 100 Zeichen eingeben.'], 422);
     }
 
-    // TODO 1: Den neuen Namen speichern, mit prepare() und execute().
-    //         - UPDATE auf die Tabelle task, Spalte name
-    //         - Nur bei der Aufgabe mit dieser task_id
-    //         Das SQL schreibst du diesmal selbst. Vorlage: das UPDATE in benutzer.php
+    // Ohne WHERE würden alle Aufgaben denselben Namen bekommen.
     $speichern = Database::connection()->prepare(
         'UPDATE task SET name = :name WHERE task_id = :id'
     );
@@ -95,9 +92,6 @@ function aufgabeUmbenennen(array $daten): never
         'name' => $name,
         'id' => $id
     ]);
-
-    // Wenn TODO 1 fertig ist: diese Zeile löschen und die darunter aktivieren.
-    //antwort(['fehler' => 'Das Umbenennen ist noch nicht fertig programmiert.'], 501);
     antwort(['meldung' => 'Die Aufgabe wurde umbenannt.']);
 }
 
@@ -130,6 +124,7 @@ function aufgabeLoeschen(): never
 
     $db->beginTransaction();
     try {
+        // Erst die Aufgabe, dann ihre Datei: task verweist per Fremdschlüssel auf task_file.
         $loeschen = $db->prepare('DELETE FROM task WHERE task_id = :id');
         $loeschen->execute(['id' => $id]);
         $loeschen = $db->prepare('DELETE FROM task_file WHERE task_file_id = :id');

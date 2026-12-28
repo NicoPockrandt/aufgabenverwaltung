@@ -20,6 +20,12 @@ const routes = [
     meta: { nurAngemeldet: true },
   },
   {
+    path: '/admin',
+    name: 'admin',
+    component: () => import('./views/AdminStatistikView.vue'),
+    meta: { nurAngemeldet: true, nurAdmin: true },
+  },
+  {
     path: '/admin/aufgaben',
     name: 'admin-aufgaben',
     component: () => import('./views/AdminAufgabenView.vue'),

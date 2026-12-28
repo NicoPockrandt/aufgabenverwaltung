@@ -5,8 +5,8 @@ Datenverlust verloren. Grundlage sind Dokumentation, Mockups, Screenshots und
 Datenbankentwurf von damals.
 
 Teilnehmer bearbeiten Aufgaben digital statt auf Papier: PDF ansehen, Lösung als PDF
-hochladen. Der Bereich für Ausbilder (Aufgaben und Benutzer verwalten, Antworten
-einsehen) ist in Arbeit, siehe [Stand](#stand).
+hochladen. Ausbilder verwalten Aufgaben und Benutzer, sehen die Antworten ein und haben
+eine Übersicht mit den wichtigsten Zahlen. Was noch fehlt, steht unter [Stand](#stand).
 
 ## Technik
 
@@ -55,5 +55,5 @@ Der Projektpfad darf kein `#` enthalten, sonst bricht Vite beim Bauen ab.
 - [x] 1. Grundgerüst: Startseite, Hell/Dunkel, Datenbank, API-Verbindung
 - [x] 2. Registrieren, Login, Rollen (mit Prüfung auf dem Server)
 - [x] 3. Aufgaben ansehen und Antworten als PDF hochladen
-- [ ] 4. Admin: Aufgaben, Benutzer, Antworten, Statistik
+- [x] 4. Admin: Aufgaben, Benutzer, Antworten, Statistik
 - [ ] 5. Tests nach dem Testplan von 2025, Abschluss

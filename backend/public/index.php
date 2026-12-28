@@ -9,6 +9,7 @@ require __DIR__ . '/../src/rechte.php';
 require __DIR__ . '/../src/aufgaben.php';
 require __DIR__ . '/../src/antworten.php';
 require __DIR__ . '/../src/benutzer.php';
+require __DIR__ . '/../src/statistik.php';
 
 // Die Session merkt sich auf dem Server, wer angemeldet ist.
 // Der Browser bekommt nur ein Cookie mit einer zufälligen ID.
@@ -101,6 +102,9 @@ try {
 
         case 'PATCH /api/benutzer':
             benutzerAendern(eingabe());
+
+        case 'GET /api/statistik':
+            statistik();
 
         default:
             antwort(['fehler' => 'Endpunkt nicht gefunden'], 404);

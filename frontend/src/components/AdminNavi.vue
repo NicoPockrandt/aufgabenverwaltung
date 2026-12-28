@@ -3,6 +3,7 @@
 import { Icon } from '@iconify/vue'
 
 const seiten = [
+  { ziel: '/admin', name: 'Übersicht', icon: 'tabler:chart-bar' },
   { ziel: '/admin/aufgaben', name: 'Aufgaben', icon: 'tabler:file-text' },
   { ziel: '/admin/antworten', name: 'Antworten', icon: 'tabler:inbox' },
   { ziel: '/admin/benutzer', name: 'Benutzer', icon: 'tabler:users' },
