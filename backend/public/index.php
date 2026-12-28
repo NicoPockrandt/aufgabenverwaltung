@@ -75,6 +75,12 @@ try {
         case 'POST /api/aufgaben':
             aufgabeAnlegen();
 
+        case 'PATCH /api/aufgaben':
+            aufgabeUmbenennen(eingabe());
+
+        case 'DELETE /api/aufgaben':
+            aufgabeLoeschen();
+
         case 'GET /api/aufgaben/pdf':
             aufgabePdf();
 

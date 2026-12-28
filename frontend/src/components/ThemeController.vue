@@ -23,9 +23,9 @@ function umschalten() {
 <template>
   <button
     type="button"
-    class="btn btn-ghost btn-circle"
+    class="btn btn-ghost btn-circle tooltip tooltip-bottom before:text-base before:font-semibold"
     :aria-label="dunkel ? 'Helles Design einschalten' : 'Dunkles Design einschalten'"
-    title="Hell/Dunkel"
+    :data-tip="dunkel ? 'Helles Design' : 'Dunkles Design'"
     @click="umschalten"
   >
     <Icon :icon="dunkel ? 'fluent-emoji:sun' : 'fluent-emoji:full-moon'" width="32" />

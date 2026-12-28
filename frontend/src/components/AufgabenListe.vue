@@ -5,8 +5,11 @@ import { Icon } from '@iconify/vue'
 defineProps({
   aufgaben: { type: Array, required: true },
   fehler: { type: String, default: '' },
-  bearbeiten: { type: Boolean, default: false }, // Teilnehmer bearbeiten, Admins sehen nur die PDF
+  bearbeiten: { type: Boolean, default: false }, // für Teilnehmer: Knopf zur Aufgabenseite
+  verwalten: { type: Boolean, default: false }, // für Admins: umbenennen und löschen
 })
+// Die Liste meldet nur, was geklickt wurde. Was dann passiert, entscheidet die View.
+defineEmits(['umbenennen', 'loeschen'])
 
 function datum(wert) {
   return new Date(wert.replace(' ', 'T')).toLocaleDateString('de-DE')
@@ -14,7 +17,7 @@ function datum(wert) {
 </script>
 
 <template>
-  <!-- DaisyUI-Komponenten: alert, list, btn -->
+  <!-- DaisyUI-Komponenten: alert, list, btn, tooltip -->
   <div v-if="fehler" role="alert" class="alert alert-error">
     <Icon icon="tabler:alert-circle" width="24" />
     <span>{{ fehler }}</span>
@@ -37,16 +40,37 @@ function datum(wert) {
       >
         Bearbeiten
       </router-link>
-      <a
-        v-else
-        :href="`/api/aufgaben/pdf?id=${aufgabe.task_id}`"
-        target="_blank"
-        class="btn btn-primary btn-sm"
-        :aria-label="`PDF öffnen: ${aufgabe.name}`"
-      >
-        <Icon icon="tabler:external-link" width="18" />
-        PDF öffnen
-      </a>
+      <div v-else class="flex flex-col items-end gap-2 sm:flex-row sm:items-center">
+        <a
+          :href="`/api/aufgaben/pdf?id=${aufgabe.task_id}`"
+          target="_blank"
+          class="btn btn-primary btn-sm"
+          :aria-label="`PDF öffnen: ${aufgabe.name}`"
+        >
+          <Icon icon="tabler:external-link" width="18" />
+          PDF öffnen
+        </a>
+        <div v-if="verwalten" class="flex gap-2">
+          <button
+            type="button"
+            class="btn btn-square btn-ghost btn-sm hover:border-warning hover:bg-warning hover:text-warning-content tooltip tooltip-warning before:text-base before:font-semibold"
+            data-tip="Umbenennen"
+            :aria-label="`Umbenennen: ${aufgabe.name}`"
+            @click="$emit('umbenennen', aufgabe)"
+          >
+            <Icon icon="tabler:pencil" width="18" />
+          </button>
+          <button
+            type="button"
+            class="btn btn-square btn-ghost btn-sm hover:border-error hover:bg-error hover:text-error-content tooltip tooltip-error before:text-base before:font-semibold"
+            data-tip="Löschen"
+            :aria-label="`Löschen: ${aufgabe.name}`"
+            @click="$emit('loeschen', aufgabe)"
+          >
+            <Icon icon="tabler:trash" width="18" />
+          </button>
+        </div>
+      </div>
     </li>
   </ul>
 </template>

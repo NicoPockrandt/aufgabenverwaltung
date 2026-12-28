@@ -73,6 +73,84 @@ function aufgabeAnlegen(): never
     antwort(['meldung' => 'Die Aufgabe wurde angelegt.'], 201);
 }
 
+/** PATCH /api/aufgaben: eine Aufgabe umbenennen, nur für Admins */
+function aufgabeUmbenennen(array $daten): never
+{
+    adminErforderlich();
+
+    $id = (int) feld($daten, 'task_id');
+    $name = trim(feld($daten, 'name'));
+    if ($name === '' || mb_strlen($name) > 100) {
+        antwort(['fehler' => 'Bitte einen Namen mit höchstens 100 Zeichen eingeben.'], 422);
+    }
+
+    // TODO 1: Den neuen Namen speichern, mit prepare() und execute().
+    //         - UPDATE auf die Tabelle task, Spalte name
+    //         - Nur bei der Aufgabe mit dieser task_id
+    //         Das SQL schreibst du diesmal selbst. Vorlage: das UPDATE in benutzer.php
+    $speichern = Database::connection()->prepare(
+        'UPDATE task SET name = :name WHERE task_id = :id'
+    );
+    $speichern->execute([
+        'name' => $name,
+        'id' => $id
+    ]);
+
+    // Wenn TODO 1 fertig ist: diese Zeile löschen und die darunter aktivieren.
+    //antwort(['fehler' => 'Das Umbenennen ist noch nicht fertig programmiert.'], 501);
+    antwort(['meldung' => 'Die Aufgabe wurde umbenannt.']);
+}
+
+/** DELETE /api/aufgaben?id=3: eine Aufgabe samt allen Antworten löschen, nur für Admins */
+function aufgabeLoeschen(): never
+{
+    adminErforderlich();
+    $id = (int) feld($_GET, 'id');
+    $db = Database::connection();
+
+    $abfrage = $db->prepare('SELECT f.task_file_id, f.file_path
+                             FROM task t
+                             JOIN task_file f ON f.task_file_id = t.task_file_id
+                             WHERE t.task_id = :id');
+    $abfrage->execute(['id' => $id]);
+    $datei = $abfrage->fetch();
+    if ($datei === false) {
+        antwort(['fehler' => 'Diese Aufgabe gibt es nicht.'], 404);
+    }
+
+    // Die Pfade der Antwort-PDFs vorher merken: Mit der Aufgabe verschwinden auch
+    // die Einträge in answer und answer_file (ON DELETE CASCADE), die Dateien aber nicht.
+    $abfrage = $db->prepare('SELECT f.answer_file_path
+                             FROM answer a
+                             JOIN answer_file f ON f.answer_id = a.answer_id
+                             WHERE a.task_id = :id');
+    $abfrage->execute(['id' => $id]);
+    $pfade = $abfrage->fetchAll(PDO::FETCH_COLUMN);
+    $pfade[] = $datei['file_path'];
+
+    $db->beginTransaction();
+    try {
+        $loeschen = $db->prepare('DELETE FROM task WHERE task_id = :id');
+        $loeschen->execute(['id' => $id]);
+        $loeschen = $db->prepare('DELETE FROM task_file WHERE task_file_id = :id');
+        $loeschen->execute(['id' => $datei['task_file_id']]);
+
+        $db->commit();
+    } catch (Throwable $e) {
+        $db->rollBack();
+        throw $e;
+    }
+
+    // Dateien erst löschen, wenn die Datenbank fertig ist. Sie lassen sich nicht zurückrollen.
+    foreach ($pfade as $pfad) {
+        if (is_file(UPLOAD_ORDNER . '/' . $pfad)) {
+            unlink(UPLOAD_ORDNER . '/' . $pfad);
+        }
+    }
+
+    antwort(['meldung' => 'Die Aufgabe wurde gelöscht.']);
+}
+
 /** GET /api/aufgaben/pdf?id=3: die PDF einer Aufgabe, für jeden angemeldeten Benutzer */
 function aufgabePdf(): never
 {

@@ -55,6 +55,44 @@ async function hochladen() {
     laedt.value = false
   }
 }
+
+// Umbenennen und Löschen laufen über ein Dialogfenster.
+const umbenennenDialog = useTemplateRef('umbenennenDialog')
+const loeschenDialog = useTemplateRef('loeschenDialog')
+const ausgewaehlt = ref(null) // die Aufgabe, um die es im Dialog geht
+const neuerName = ref('')
+const dialogFehler = ref('')
+
+function dialogOeffnen(dialog, aufgabe) {
+  ausgewaehlt.value = aufgabe
+  neuerName.value = aufgabe.name
+  dialogFehler.value = ''
+  dialog.showModal()
+}
+
+// Führt die Anfrage aus und schließt den Dialog, wenn alles geklappt hat.
+async function ausfuehren(dialog, anfrage) {
+  dialogFehler.value = ''
+  laedt.value = true
+  try {
+    await anfrage()
+    dialog.close()
+    await laden()
+  } catch (e) {
+    dialogFehler.value = e.response?.data?.fehler ?? 'Der Server ist nicht erreichbar.'
+  } finally {
+    laedt.value = false
+  }
+}
+
+function umbenennen() {
+  const daten = { task_id: String(ausgewaehlt.value.task_id), name: neuerName.value }
+  ausfuehren(umbenennenDialog.value, () => api.patch('/aufgaben', daten))
+}
+
+function loeschen() {
+  ausfuehren(loeschenDialog.value, () => api.delete('/aufgaben', { params: { id: ausgewaehlt.value.task_id } }))
+}
 </script>
 
 <template>
@@ -109,9 +147,44 @@ async function hochladen() {
       <div class="card border border-base-300 bg-base-200 shadow-xl">
         <div class="card-body">
           <h2 class="card-title">Alle Aufgaben</h2>
-          <AufgabenListe :aufgaben="aufgaben" :fehler="listenFehler" />
+          <AufgabenListe
+            :aufgaben="aufgaben"
+            :fehler="listenFehler"
+            verwalten
+            @umbenennen="dialogOeffnen(umbenennenDialog, $event)"
+            @loeschen="dialogOeffnen(loeschenDialog, $event)"
+          />
         </div>
       </div>
     </div>
+
+    <!-- DaisyUI-Komponente: modal -->
+    <dialog ref="umbenennenDialog" class="modal" aria-labelledby="umbenennen-titel">
+      <form novalidate class="modal-box flex flex-col gap-5" @submit.prevent="umbenennen">
+        <h2 id="umbenennen-titel" class="text-lg font-bold">Aufgabe umbenennen</h2>
+        <FormFeld v-model="neuerName" label="Neuer Name" icon="tabler:file-text" :fehler="dialogFehler" />
+        <div class="modal-action mt-0">
+          <button type="button" class="btn" @click="umbenennenDialog.close()">Abbrechen</button>
+          <button type="submit" class="btn btn-primary" :disabled="laedt">Speichern</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog ref="loeschenDialog" class="modal" aria-labelledby="loeschen-titel">
+      <div class="modal-box flex flex-col gap-5">
+        <h2 id="loeschen-titel" class="text-lg font-bold">Aufgabe löschen?</h2>
+        <p class="wrap-anywhere">
+          <strong>{{ ausgewaehlt?.name }}</strong> und alle dazu abgegebenen Antworten werden endgültig gelöscht.
+        </p>
+        <div v-if="dialogFehler" role="alert" class="alert alert-error">
+          <Icon icon="tabler:alert-circle" width="24" />
+          <span>{{ dialogFehler }}</span>
+        </div>
+        <div class="modal-action mt-0">
+          <button type="button" class="btn" @click="loeschenDialog.close()">Abbrechen</button>
+          <button type="button" class="btn btn-error" :disabled="laedt" @click="loeschen">Endgültig löschen</button>
+        </div>
+      </div>
+    </dialog>
   </section>
 </template>
