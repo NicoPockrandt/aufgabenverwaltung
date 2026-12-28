@@ -1,0 +1,61 @@
+<script setup>
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { Icon } from '@iconify/vue'
+import { anmelden } from '../auth'
+import FormFeld from '../components/FormFeld.vue'
+
+const router = useRouter()
+const email = ref('')
+const passwort = ref('')
+const fehler = ref('')
+const laedt = ref(false)
+
+async function absenden() {
+  fehler.value = ''
+  laedt.value = true
+  try {
+    await anmelden(email.value, passwort.value)
+    router.push({ name: 'dashboard' })
+  } catch (e) {
+    fehler.value = e.response?.data?.fehler ?? 'Der Server ist nicht erreichbar.'
+  } finally {
+    laedt.value = false
+  }
+}
+</script>
+
+<template>
+  <section class="mx-auto my-10 w-full max-w-md px-4">
+    <!-- DaisyUI-Komponenten: card, alert, btn, link, loading -->
+    <div class="card border border-base-300 bg-base-200 shadow-xl">
+      <div class="card-body gap-6 sm:p-10">
+        <header>
+          <h1 class="text-3xl font-bold text-primary">Login</h1>
+          <p class="mt-1 opacity-80">Schön, dass du wieder da bist.</p>
+        </header>
+
+        <form novalidate class="flex flex-col gap-6" @submit.prevent="absenden">
+          <div v-if="fehler" role="alert" class="alert alert-error">
+            <Icon icon="tabler:alert-circle" width="24" />
+            <span>{{ fehler }}</span>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <FormFeld v-model="email" label="E-Mail" icon="tabler:mail" type="email" autocomplete="email" />
+            <FormFeld v-model="passwort" label="Passwort" icon="tabler:lock" type="password" autocomplete="current-password" />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" :disabled="laedt">
+            <span v-if="laedt" class="loading loading-spinner"></span>
+            Einloggen
+          </button>
+          <p class="text-center">
+            Noch kein Konto?
+            <router-link to="/register" class="link font-semibold">Registrieren</router-link>
+          </p>
+        </form>
+      </div>
+    </div>
+  </section>
+</template>

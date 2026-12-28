@@ -1,0 +1,33 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { benutzer, benutzerLaden } from './auth'
+import HomeView from './views/HomeView.vue'
+
+// Eine Route verbindet eine Adresse mit der View, die dort angezeigt wird.
+const routes = [
+  { path: '/', name: 'home', component: HomeView },
+  { path: '/login', name: 'login', component: () => import('./views/LoginView.vue') },
+  { path: '/register', name: 'register', component: () => import('./views/RegisterView.vue') },
+  {
+    path: '/dashboard',
+    name: 'dashboard',
+    component: () => import('./views/DashboardView.vue'),
+    meta: { nurAngemeldet: true },
+  },
+  // Unbekannte Adressen führen zurück zur Startseite.
+  { path: '/:pathMatch(.*)*', redirect: '/' },
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+})
+
+// Läuft vor jedem Seitenwechsel. Das ist nur Bequemlichkeit für den Benutzer:
+// Die echte Rechteprüfung macht immer der Server.
+router.beforeEach(async (ziel) => {
+  await benutzerLaden()
+  if (ziel.meta.nurAngemeldet && !benutzer.value) return { name: 'login' }
+  if (['login', 'register'].includes(ziel.name) && benutzer.value) return { name: 'dashboard' }
+})
+
+export default router
