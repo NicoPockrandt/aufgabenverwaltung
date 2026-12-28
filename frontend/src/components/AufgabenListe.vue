@@ -5,6 +5,7 @@ import { Icon } from '@iconify/vue'
 defineProps({
   aufgaben: { type: Array, required: true },
   fehler: { type: String, default: '' },
+  bearbeiten: { type: Boolean, default: false }, // Teilnehmer bearbeiten, Admins sehen nur die PDF
 })
 
 function datum(wert) {
@@ -28,7 +29,16 @@ function datum(wert) {
           {{ aufgabe.file_name }} · {{ datum(aufgabe.uploaded_at) }}
         </p>
       </div>
+      <router-link
+        v-if="bearbeiten"
+        :to="{ name: 'aufgabe', params: { id: aufgabe.task_id } }"
+        class="btn btn-primary btn-sm"
+        :aria-label="`Bearbeiten: ${aufgabe.name}`"
+      >
+        Bearbeiten
+      </router-link>
       <a
+        v-else
         :href="`/api/aufgaben/pdf?id=${aufgabe.task_id}`"
         target="_blank"
         class="btn btn-primary btn-sm"

@@ -35,7 +35,7 @@ onMounted(async () => {
     <div class="card border border-base-300 bg-base-200 shadow-xl">
       <div class="card-body">
         <h2 class="card-title">Deine Aufgaben</h2>
-        <AufgabenListe :aufgaben="aufgaben" :fehler="fehler" />
+        <AufgabenListe :aufgaben="aufgaben" :fehler="fehler" :bearbeiten="benutzer.rolle !== 'Admin'" />
       </div>
     </div>
   </section>

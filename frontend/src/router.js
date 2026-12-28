@@ -14,6 +14,12 @@ const routes = [
     meta: { nurAngemeldet: true },
   },
   {
+    path: '/aufgaben/:id',
+    name: 'aufgabe',
+    component: () => import('./views/AufgabeView.vue'),
+    meta: { nurAngemeldet: true },
+  },
+  {
     path: '/admin/aufgaben',
     name: 'admin-aufgaben',
     component: () => import('./views/AdminAufgabenView.vue'),

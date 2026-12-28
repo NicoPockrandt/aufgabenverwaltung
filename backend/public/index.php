@@ -7,6 +7,7 @@ require __DIR__ . '/../src/auth.php';
 require __DIR__ . '/../src/login.php';
 require __DIR__ . '/../src/rechte.php';
 require __DIR__ . '/../src/aufgaben.php';
+require __DIR__ . '/../src/antworten.php';
 
 // Die Session merkt sich auf dem Server, wer angemeldet ist.
 // Der Browser bekommt nur ein Cookie mit einer zufälligen ID.
@@ -75,6 +76,12 @@ try {
 
         case 'GET /api/aufgaben/pdf':
             aufgabePdf();
+
+        case 'POST /api/antworten/start':
+            antwortStarten(eingabe());
+
+        case 'POST /api/antworten':
+            antwortHochladen();
 
         default:
             antwort(['fehler' => 'Endpunkt nicht gefunden'], 404);
