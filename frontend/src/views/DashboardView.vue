@@ -10,6 +10,9 @@ import { benutzer } from '../auth'
       Du bist angemeldet als <strong>{{ benutzer.username }}</strong>
       <span class="badge badge-secondary ml-2">{{ benutzer.rolle }}</span>
     </p>
-    <p class="mt-6 opacity-80">Hier erscheinen in Schritt 3 deine Aufgaben.</p>
+    <router-link v-if="benutzer.rolle === 'Admin'" to="/admin/aufgaben" class="btn btn-primary mt-6">
+      Zur Aufgabenverwaltung
+    </router-link>
+    <p v-else class="mt-6 opacity-80">Hier erscheinen bald deine Aufgaben.</p>
   </section>
 </template>

@@ -34,10 +34,3 @@ const id = useId()
     <p v-if="fehler" :id="`${id}-fehler`" class="fehlertext text-sm">{{ fehler }}</p>
   </div>
 </template>
-
-<style scoped>
-/* Fehlerfarbe leicht zur Textfarbe gemischt, damit sie hell und dunkel gut lesbar ist */
-.fehlertext {
-  color: color-mix(in oklab, var(--color-error) 75%, var(--color-base-content));
-}
-</style>

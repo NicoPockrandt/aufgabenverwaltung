@@ -13,6 +13,12 @@ const routes = [
     component: () => import('./views/DashboardView.vue'),
     meta: { nurAngemeldet: true },
   },
+  {
+    path: '/admin/aufgaben',
+    name: 'admin-aufgaben',
+    component: () => import('./views/AdminAufgabenView.vue'),
+    meta: { nurAngemeldet: true, nurAdmin: true },
+  },
   // Unbekannte Adressen führen zurück zur Startseite.
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
@@ -27,6 +33,7 @@ const router = createRouter({
 router.beforeEach(async (ziel) => {
   await benutzerLaden()
   if (ziel.meta.nurAngemeldet && !benutzer.value) return { name: 'login' }
+  if (ziel.meta.nurAdmin && benutzer.value.rolle !== 'Admin') return { name: 'dashboard' }
   if (['login', 'register'].includes(ziel.name) && benutzer.value) return { name: 'dashboard' }
 })
 

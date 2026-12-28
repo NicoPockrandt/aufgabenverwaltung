@@ -5,6 +5,8 @@ declare(strict_types=1);
 require __DIR__ . '/../src/Database.php';
 require __DIR__ . '/../src/auth.php';
 require __DIR__ . '/../src/login.php';
+require __DIR__ . '/../src/rechte.php';
+require __DIR__ . '/../src/aufgaben.php';
 
 // Die Session merkt sich auf dem Server, wer angemeldet ist.
 // Der Browser bekommt nur ein Cookie mit einer zufälligen ID.
@@ -64,6 +66,12 @@ try {
         // Fragt ab, wer gerade angemeldet ist (null = niemand)
         case 'GET /api/me':
             antwort(['benutzer' => aktuellerBenutzer()]);
+
+        case 'GET /api/aufgaben':
+            aufgabenAuflisten();
+
+        case 'POST /api/aufgaben':
+            aufgabeAnlegen();
 
         default:
             antwort(['fehler' => 'Endpunkt nicht gefunden'], 404);

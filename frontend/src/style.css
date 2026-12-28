@@ -71,3 +71,8 @@
    --depth: 0;
    --noise: 0;
 }
+
+/* Fehlerfarbe leicht zur Textfarbe gemischt, damit sie hell und dunkel gut lesbar ist */
+.fehlertext {
+  color: color-mix(in oklab, var(--color-error) 75%, var(--color-base-content));
+}
