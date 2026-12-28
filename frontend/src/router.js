@@ -31,6 +31,12 @@ const routes = [
     component: () => import('./views/AdminAntwortenView.vue'),
     meta: { nurAngemeldet: true, nurAdmin: true },
   },
+  {
+    path: '/admin/benutzer',
+    name: 'admin-benutzer',
+    component: () => import('./views/AdminBenutzerView.vue'),
+    meta: { nurAngemeldet: true, nurAdmin: true },
+  },
   // Unbekannte Adressen führen zurück zur Startseite.
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
