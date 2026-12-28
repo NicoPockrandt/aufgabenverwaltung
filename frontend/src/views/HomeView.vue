@@ -2,18 +2,23 @@
 // Nach der wiedergefundenen Startseite von 2025 neu aufgebaut.
 import { Icon } from '@iconify/vue'
 import { benutzer } from '../auth'
-import heldenbild from '../assets/werde_fachinformatiker.jpg'
+import BildKarussell from '../components/BildKarussell.vue'
+import graffiti from '../assets/werde_fachinformatiker.jpg'
+import schreibtisch from '../assets/schreibtisch.svg'
+import serverraum from '../assets/serverraum.svg'
+
+const bilder = [
+  { src: graffiti, alt: 'Graffiti mit dem Schriftzug Werde Fachinformatiker' },
+  { src: schreibtisch, alt: 'Schreibtisch bei Nacht mit Monitor, Kaffeetassen und Quietscheente' },
+  { src: serverraum, alt: 'Serverraum, in dem jemand einen Stecker gezogen hat' },
+]
 </script>
 
 <template>
   <div class="m-5 bg-base-200">
     <section class="hero py-10">
       <div class="hero-content flex-col gap-10 xl:flex-row-reverse">
-        <img
-          :src="heldenbild"
-          class="w-full max-w-sm rounded-lg shadow-2xl"
-          alt="Graffiti mit dem Schriftzug Werde Fachinformatiker"
-        />
+        <BildKarussell :bilder="bilder" class="w-full max-w-sm" />
         <div>
           <h1 class="text-3xl font-bold text-primary sm:text-4xl md:text-6xl">Werde Fachinformatiker...</h1>
           <p class="mb-2 text-2xl font-bold text-secondary sm:text-3xl md:text-5xl">haben Sie gesagt.</p>
