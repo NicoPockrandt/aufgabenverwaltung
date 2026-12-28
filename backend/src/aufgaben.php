@@ -167,8 +167,9 @@ function aufgabePdf(): never
     ]);
     $datei = $abfrage->fetch(); // eine Zeile als Array oder false
 
+    // Fehlerseite statt JSON, weil der Browser diese Adresse direkt öffnet.
     if ($datei === false) {
-        antwort(['fehler' => 'Diese Aufgabe gibt es nicht.'], 404);
+        fehlerSeite(404);
     }
 
     pdfSenden($datei['file_path'], $datei['file_name']);

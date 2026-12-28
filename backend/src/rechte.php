@@ -28,13 +28,26 @@ function adminErforderlich(): array
 }
 
 /**
- * Für Adressen, die der Browser direkt öffnet: ohne Login zur Login-Seite statt JSON-Meldung.
+ * Für Adressen, die der Browser direkt öffnet: ohne Login zur Fehlerseite statt JSON-Meldung.
+ * Die Fehlerseite leitet nach fünf Sekunden zum Login weiter.
  * Prüft nur, ob jemand angemeldet ist. Für Adminseiten zusätzlich adminErforderlich() aufrufen.
  */
 function loginSeiteWennAbgemeldet(): void
 {
     if (aktuellerBenutzer() === null) {
-        header('Location: /login');
+        header('Location: /fehler/401');
         exit; // ohne exit würde PHP weiterlaufen und die Daten trotzdem mitschicken
     }
+}
+
+/**
+ * Schickt den Browser zur Fehlerseite im Frontend, z. B. fehlerSeite(404).
+ * Nur für Adressen, die der Browser direkt öffnet. Axios würde der Weiterleitung folgen
+ * und sie für einen Erfolg halten, deshalb bekommt Axios weiter JSON mit 401, 403 oder 404.
+ * never heißt: Danach läuft kein Code mehr weiter, weil die Funktion immer mit exit endet.
+ */
+function fehlerSeite(int $code): never
+{
+    header('Location: /fehler/' . $code);
+    exit; // ohne exit würde PHP weiterlaufen und die Daten trotzdem mitschicken
 }

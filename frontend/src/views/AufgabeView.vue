@@ -1,10 +1,11 @@
 <script setup>
 // Seite für Teilnehmer: oben die Aufgabe als PDF, darunter die eigene Antwort hochladen.
 import { onMounted, ref, useTemplateRef } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import api from '../api'
 
+const router = useRouter()
 const taskId = useRoute().params.id // die Nummer aus der Adresse /aufgaben/3
 
 const aufgabe = ref(null)
@@ -18,6 +19,8 @@ async function laden() {
     aufgabe.value = data.aufgabe
     antwort.value = data.antwort
   } catch (e) {
+    // Die Aufgabe gibt es nicht (mehr): Dann bleibt auf dieser Seite nichts zum Anzeigen.
+    if (e.response?.status === 404) return router.replace({ name: 'fehler', params: { code: '404' } })
     ladeFehler.value = e.response?.data?.fehler ?? 'Der Server ist nicht erreichbar.'
   }
 }

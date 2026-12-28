@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /**
@@ -56,7 +57,7 @@ function antwortHochladen(): never
         'user' => $benutzer['user_id'],
         'aufgabe' => $aufgabeId
     ]);
-    $antwort=$abfrage->fetch();
+    $antwort = $abfrage->fetch();
 
     if ($antwort === false) {
         antwort(['fehler' => 'Bitte öffne die Aufgabe zuerst.'], 404);
@@ -70,7 +71,7 @@ function antwortHochladen(): never
     try {
         // Pro Antwort ist nur eine Datei erlaubt (UNIQUE auf answer_id). Gibt es schon eine,
         // macht ON DUPLICATE KEY UPDATE aus dem INSERT ein UPDATE.
-        $abfrage=$db->prepare('INSERT INTO answer_file (answer_id, answer_file_name, answer_file_path)
+        $abfrage = $db->prepare('INSERT INTO answer_file (answer_id, answer_file_name, answer_file_path)
                 VALUES (:id, :name, :pfad)
                 ON DUPLICATE KEY UPDATE
                     answer_file_name = VALUES(answer_file_name),
@@ -83,7 +84,7 @@ function antwortHochladen(): never
         ]);
 
         // Abgabezeit merken. Bearbeitungszeit = answer_at minus started_at
-        $abfrage=$db->prepare('UPDATE answer SET answer_at = NOW() WHERE answer_id = :id');
+        $abfrage = $db->prepare('UPDATE answer SET answer_at = NOW() WHERE answer_id = :id');
         $abfrage->execute(['id' => $antwort['answer_id']]);
 
         $db->commit();
@@ -118,18 +119,19 @@ function antwortenAuflisten(): never
             WHERE a.answer_at IS NOT NULL
             ORDER BY a.answer_at DESC')->fetchAll();
 
-     antwort(['antworten' => $antworten]);
+    antwort(['antworten' => $antworten]);
 }
 
 /** GET /api/antworten/pdf?id=3: die PDF einer Antwort, nur für Admins */
 function antwortPdf(): never
 {
-    // Erst die Login-Prüfung, dann die Rechte: Ohne Login kommt die Login-Seite,
-    // Teilnehmer bekommen eine 403. Sonst könnten sie die Nummer in der Adresse
+    // Erst die Login-Prüfung, dann die Rechte: Ohne Login kommt die 401-Seite,
+    // Teilnehmer bekommen die 403-Seite. Sonst könnten sie die Nummer in der Adresse
     // hochzählen und fremde Lösungen lesen.
     loginSeiteWennAbgemeldet();
-    adminErforderlich();
-
+    if (aktuellerBenutzer()['rolle'] !== 'Admin') {
+        fehlerSeite(403);
+    }
     $id = (int) feld($_GET, 'id'); // was hinter ?id= in der Adresse steht
     $db = Database::connection();
 
@@ -142,8 +144,9 @@ function antwortPdf(): never
     ]);
     $datei = $abfrage->fetch();
 
+    // Fehlerseite statt JSON, weil der Browser diese Adresse direkt öffnet.
     if ($datei === false) {
-        antwort(['fehler' => 'Diese Antwort gibt es nicht.'], 404);
+        fehlerSeite(404);
     }
     pdfSenden($datei['answer_file_path'], $datei['answer_file_name']);
 }

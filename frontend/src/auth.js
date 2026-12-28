@@ -7,15 +7,12 @@ export const benutzer = ref(null)
 let geladen = false // damit nicht bei jedem Seitenwechsel neu gefragt wird
 
 // Fragt den Server einmal nach dem Laden der Seite, ob noch jemand angemeldet ist.
+// Antwortet der Server nicht, fängt der Router den Fehler ab und zeigt die Fehlerseite.
 export async function benutzerLaden() {
   if (geladen) return
-  try {
-    const { data } = await api.get('/me')
-    benutzer.value = data.benutzer
-    geladen = true
-  } catch {
-    benutzer.value = null
-  }
+  const { data } = await api.get('/me')
+  benutzer.value = data.benutzer
+  geladen = true
 }
 
 // Fehler (z. B. falsches Passwort) fängt die LoginView ab und zeigt sie an.

@@ -1,11 +1,13 @@
 <script setup>
-// Login mit E-Mail und Passwort. Danach geht es weiter zum Dashboard.
+// Login mit E-Mail und Passwort. Danach geht es zu der Seite, die man öffnen wollte.
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
 import { anmelden } from '../auth'
 import FormFeld from '../components/FormFeld.vue'
+import { sichererPfad } from '../pfad'
 
+const route = useRoute()
 const router = useRouter()
 const email = ref('')
 const passwort = ref('')
@@ -17,7 +19,7 @@ async function absenden() {
   laedt.value = true
   try {
     await anmelden(email.value, passwort.value)
-    router.push({ name: 'dashboard' })
+    router.push(sichererPfad(route.query.weiter)) // ohne weiter geht es zum Dashboard
   } catch (e) {
     fehler.value = e.response?.data?.fehler ?? 'Der Server ist nicht erreichbar.'
   } finally {
