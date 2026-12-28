@@ -16,8 +16,10 @@ const laedt = ref(false) // sperrt den Knopf, solange die Anfrage läuft
 
 const demo = !!import.meta.env.VITE_DEMO
 const demoKonten = [
-  { name: 'Ausbilder', email: 'ausbilder@demo.de', passwort: 'demo-ausbilder' },
-  { name: 'Teilnehmer', email: 'teilnehmer@demo.de', passwort: 'demo-teilnehmer' },
+  { name: 'Ausbilder', email: 'ausbilder@demo.de', passwort: 'demo-ausbilder',
+    kann: ['Übersicht mit den wichtigsten Zahlen', 'Aufgaben und Benutzer verwalten (nur ansehen)', 'Unter „Antworten“ eine abgegebene Lösung als PDF öffnen'] },
+  { name: 'Teilnehmer', email: 'teilnehmer@demo.de', passwort: 'demo-teilnehmer',
+    kann: ['Sechs Java-Aufgaben in der Übersicht', 'Eine Aufgabe öffnen und das PDF lesen', 'Bei Aufgabe 1 die schon abgegebene Antwort sehen'] },
 ]
 
 function demoAnmelden(konto) {
@@ -65,18 +67,19 @@ async function absenden() {
             <span v-if="laedt" class="loading loading-spinner"></span>
             Einloggen
           </button>
-          <div v-if="demo" class="flex flex-col gap-3">
-            <p class="text-center opacity-80">Demo zum Ansehen: Hochladen und Ändern sind abgeschaltet.</p>
-            <button
-              v-for="konto in demoKonten"
-              :key="konto.email"
-              type="button"
-              class="btn btn-outline btn-block text-base"
-              :disabled="laedt"
-              @click="demoAnmelden(konto)"
-            >
-              Als {{ konto.name }} anmelden
-            </button>
+          <div v-if="demo" class="flex flex-col gap-4">
+            <p class="opacity-80">
+              Das ist eine Demo mit Beispieldaten. Such dir eine Rolle aus, ein Passwort brauchst du nicht.
+              Hochladen, Ändern, Löschen und Registrieren sind abgeschaltet.
+            </p>
+            <div v-for="konto in demoKonten" :key="konto.email" class="rounded-box border border-base-300 p-4">
+              <ul class="mb-3 list-disc pl-5 text-sm opacity-80">
+                <li v-for="punkt in konto.kann" :key="punkt">{{ punkt }}</li>
+              </ul>
+              <button type="button" class="btn btn-outline btn-block text-base" :disabled="laedt" @click="demoAnmelden(konto)">
+                Als {{ konto.name }} anmelden
+              </button>
+            </div>
           </div>
 
           <p v-else class="text-center">
