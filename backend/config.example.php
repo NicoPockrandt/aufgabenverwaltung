@@ -1,11 +1,14 @@
 <?php
-// Vorlage: Datei als config.php kopieren und dort anpassen.
-// config.php steht in .gitignore, damit Zugangsdaten nie auf GitHub landen.
-// root ohne Passwort ist der XAMPP-Standard und nur lokal in Ordnung.
+// Vorlage für die Datenbankverbindung.
+//
+// 1. Diese Datei als config.php in denselben Ordner kopieren.
+// 2. In config.php die eigenen Zugangsdaten eintragen.
+//
+// config.php steht in der .gitignore und gehört nicht ins Repository.
 return [
     'host'     => '127.0.0.1',
     'port'     => 3306,
     'database' => 'aufgabenverwaltung',
-    'username' => 'root',
-    'password' => '',
+    'username' => 'DB_BENUTZER',
+    'password' => 'DB_PASSWORT',
 ];

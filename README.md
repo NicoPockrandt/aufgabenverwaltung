@@ -5,7 +5,8 @@ Datenverlust verloren. Grundlage sind Dokumentation, Mockups, Screenshots und
 Datenbankentwurf von damals.
 
 Teilnehmer bearbeiten Aufgaben digital statt auf Papier: PDF ansehen, Lösung als PDF
-hochladen. Ausbilder verwalten Aufgaben und Benutzer und sehen die Antworten ein.
+hochladen. Der Bereich für Ausbilder (Aufgaben und Benutzer verwalten, Antworten
+einsehen) ist in Arbeit, siehe [Stand](#stand).
 
 ## Technik
 
@@ -20,14 +21,25 @@ Der Projektpfad darf kein `#` enthalten, sonst bricht Vite beim Bauen ab.
 
 1. In XAMPP **MySQL** und **Apache** starten (Apache nur für phpMyAdmin).
 2. In phpMyAdmin unter **Importieren** die Datei `datenbank/schema.sql` ausführen.
-3. `backend/config.example.php` als `backend/config.php` kopieren.
-4. Backend starten, im Projektordner:
+3. Empfohlen: In phpMyAdmin unter **SQL** einen eigenen Datenbankbenutzer anlegen
+   (Passwort anpassen):
+
+   ```sql
+   CREATE USER 'aufgaben_app'@'127.0.0.1' IDENTIFIED BY 'eigenes-passwort';
+   GRANT SELECT, INSERT, UPDATE, DELETE ON aufgabenverwaltung.* TO 'aufgaben_app'@'127.0.0.1';
+   ```
+
+   Nur zum lokalen Testen geht auch `root` ohne Passwort.
+
+4. `backend/config.example.php` als `backend/config.php` kopieren und dort Benutzer und
+   Passwort eintragen.
+5. Backend starten, im Projektordner:
 
    ```powershell
    C:\xampp\php\php.exe -S localhost:8000 backend/public/index.php
    ```
 
-5. Frontend starten, in einem zweiten Terminal:
+6. Frontend starten, in einem zweiten Terminal:
 
    ```powershell
    cd frontend
@@ -35,7 +47,7 @@ Der Projektpfad darf kein `#` enthalten, sonst bricht Vite beim Bauen ab.
    npm run dev
    ```
 
-6. <http://localhost:5173> öffnen. Unter <http://localhost:5173/api/health> muss
+7. <http://localhost:5173> öffnen. Unter <http://localhost:5173/api/health> muss
    `"status":"ok"` stehen, dann arbeiten Frontend, Backend und Datenbank zusammen.
 
 ## Stand
