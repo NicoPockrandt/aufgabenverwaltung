@@ -31,21 +31,21 @@ onMounted(async () => {
     <div v-else-if="zahlen" class="stats stats-vertical border border-base-300 bg-base-200 shadow-xl md:stats-horizontal">
       <router-link to="/admin/aufgaben" class="stat hover:bg-base-300">
         <div class="stat-figure text-primary"><Icon icon="tabler:file-text" width="40" /></div>
-        <div class="stat-title">Aufgaben</div>
-        <div class="stat-value text-primary">{{ zahlen.aufgaben }}</div>
-        <div class="stat-desc">angelegt</div>
+        <div class="stat-title text-xl font-bold text-primary">Aufgaben</div>
+        <div class="stat-value text-4xl text-primary">{{ zahlen.aufgaben }}</div>
+        <div class="stat-desc text-lg text-base-content/80">angelegt</div>
       </router-link>
       <router-link to="/admin/antworten" class="stat hover:bg-base-300">
         <div class="stat-figure text-secondary"><Icon icon="tabler:inbox" width="40" /></div>
-        <div class="stat-title">Antworten</div>
-        <div class="stat-value text-secondary">{{ zahlen.antworten }}</div>
-        <div class="stat-desc">abgegeben</div>
+        <div class="stat-title text-xl font-bold text-secondary">Antworten</div>
+        <div class="stat-value text-4xl text-secondary">{{ zahlen.antworten }}</div>
+        <div class="stat-desc text-lg text-base-content/80">abgegeben</div>
       </router-link>
       <router-link to="/admin/benutzer" class="stat hover:bg-base-300">
-        <div class="stat-figure text-warning"><Icon icon="tabler:users" width="40" /></div>
-        <div class="stat-title">Benutzer</div>
-        <div class="stat-value text-warning">{{ zahlen.teilnehmer + zahlen.admins }}</div>
-        <div class="stat-desc">{{ zahlen.teilnehmer }} Teilnehmer, {{ zahlen.admins }} Admins</div>
+        <div class="stat-figure text-accent"><Icon icon="tabler:users" width="40" /></div>
+        <div class="stat-title text-xl font-bold text-accent">Benutzer</div>
+        <div class="stat-value text-4xl text-accent">{{ zahlen.teilnehmer + zahlen.admins }}</div>
+        <div class="stat-desc text-lg text-base-content/80">{{ zahlen.teilnehmer }} Teilnehmer, {{ zahlen.admins }} {{ zahlen.admins === 1 ? 'Admin' : 'Admins' }}</div>
       </router-link>
     </div>
   </section>
