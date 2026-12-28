@@ -1,4 +1,5 @@
 <script setup>
+import { apiBasis } from '../api'
 // Seite für Teilnehmer: oben die Aufgabe als PDF, darunter die eigene Antwort hochladen.
 import { onMounted, ref, useTemplateRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -73,14 +74,14 @@ function zeitpunkt(wert) {
     <template v-if="aufgabe">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h1 class="min-w-0 text-3xl font-bold text-primary wrap-anywhere">{{ aufgabe.name }}</h1>
-        <a :href="`/api/aufgaben/pdf?id=${aufgabe.task_id}`" target="_blank" class="btn btn-outline btn-primary btn-sm text-sm">
+        <a :href="`${apiBasis}/aufgaben/pdf?id=${aufgabe.task_id}`" target="_blank" class="btn btn-outline btn-primary btn-sm text-sm">
           <Icon icon="tabler:external-link" width="18" />
           PDF in neuem Tab
         </a>
       </div>
 
       <iframe
-        :src="`/api/aufgaben/pdf?id=${aufgabe.task_id}`"
+        :src="`${apiBasis}/aufgaben/pdf?id=${aufgabe.task_id}`"
         title="Aufgabe als PDF"
         class="h-[75vh] w-full rounded-box border border-base-300 bg-base-200"
       ></iframe>

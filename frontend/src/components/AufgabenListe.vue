@@ -1,4 +1,5 @@
 <script setup>
+import { apiBasis } from '../api'
 import { Icon } from '@iconify/vue'
 
 // Zeigt Aufgaben als Liste an. Wird im Dashboard und in der Aufgabenverwaltung benutzt.
@@ -43,7 +44,7 @@ function datum(wert) {
       </router-link>
       <div v-else class="flex flex-col items-end gap-2 sm:flex-row sm:items-center">
         <a
-          :href="`/api/aufgaben/pdf?id=${aufgabe.task_id}`"
+          :href="`${apiBasis}/aufgaben/pdf?id=${aufgabe.task_id}`"
           target="_blank"
           class="btn btn-primary btn-sm text-sm"
           :aria-label="`PDF öffnen: ${aufgabe.name}`"

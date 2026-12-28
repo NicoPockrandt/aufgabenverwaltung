@@ -6,8 +6,11 @@ import axios from 'axios'
 // Antwortet der Server mit einem Fehler (4xx oder 5xx), löst Axios einen Fehler aus, den die
 // Views mit try/catch abfangen. Die Meldung steht dann in e.response.data.fehler.
 // Gibt es kein e.response, war der Server gar nicht erreichbar.
+// BASE_URL ist lokal "/", in der Demo der Unterpfad
+export const apiBasis = `${import.meta.env.BASE_URL}api`
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: apiBasis,
 })
 
 export default api

@@ -1,0 +1,49 @@
+name: aufgabenverwaltung
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: demo/web.Dockerfile
+    container_name: aufgabenverwaltung-web
+    restart: unless-stopped
+    depends_on: [av-api]
+    networks: [internal, proxy]
+
+  av-api:
+    build:
+      context: .
+      dockerfile: demo/api.Dockerfile
+    restart: unless-stopped
+    environment:
+      DB_PASS: ${DB_PASS:?in .env eintragen}
+    depends_on:
+      av-db:
+        condition: service_healthy
+    networks: [internal]
+
+  av-db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: aufgabenverwaltung
+      MARIADB_USER: av
+      MARIADB_PASSWORD: ${DB_PASS:?in .env eintragen}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    # Daten nur im Speicher: jeder Neustart beginnt mit den Beispieldaten
+    tmpfs: [/var/lib/mysql]
+    volumes:
+      - ./datenbank/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./demo/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+    networks: [internal]
+
+networks:
+  internal:
+    internal: true
+  proxy:
+    external: true
+    name: nicolabs-proxy

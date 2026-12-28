@@ -14,6 +14,18 @@ const passwort = ref('')
 const fehler = ref('')
 const laedt = ref(false) // sperrt den Knopf, solange die Anfrage läuft
 
+const demo = !!import.meta.env.VITE_DEMO
+const demoKonten = [
+  { name: 'Ausbilder', email: 'ausbilder@demo.de', passwort: 'demo-ausbilder' },
+  { name: 'Teilnehmer', email: 'teilnehmer@demo.de', passwort: 'demo-teilnehmer' },
+]
+
+function demoAnmelden(konto) {
+  email.value = konto.email
+  passwort.value = konto.passwort
+  absenden()
+}
+
 async function absenden() {
   fehler.value = ''
   laedt.value = true
@@ -53,7 +65,21 @@ async function absenden() {
             <span v-if="laedt" class="loading loading-spinner"></span>
             Einloggen
           </button>
-          <p class="text-center">
+          <div v-if="demo" class="flex flex-col gap-3">
+            <p class="text-center opacity-80">Demo zum Ansehen: Hochladen und Ändern sind abgeschaltet.</p>
+            <button
+              v-for="konto in demoKonten"
+              :key="konto.email"
+              type="button"
+              class="btn btn-outline btn-block text-base"
+              :disabled="laedt"
+              @click="demoAnmelden(konto)"
+            >
+              Als {{ konto.name }} anmelden
+            </button>
+          </div>
+
+          <p v-else class="text-center">
             Noch kein Konto?
             <router-link to="/register" class="link font-semibold">Registrieren</router-link>
           </p>

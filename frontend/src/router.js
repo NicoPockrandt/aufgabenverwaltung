@@ -54,13 +54,16 @@ const routes = [
 ]
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes,
 })
 
 // Läuft vor jedem Seitenwechsel. Das ist nur Bequemlichkeit für den Benutzer:
 // Die echte Rechteprüfung macht immer der Server.
 router.beforeEach(async (ziel) => {
+  // In der Demo gibt es nur die festen Testkonten
+  if (import.meta.env.VITE_DEMO && ziel.name === 'register') return { name: 'login' }
+
   try {
     await benutzerLaden()
   } catch {

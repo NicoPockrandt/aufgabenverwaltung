@@ -1,4 +1,5 @@
 <script setup>
+import { apiBasis } from '../api'
 // Adminbereich: Tabelle mit allen abgegebenen Antworten.
 import { onMounted, ref } from 'vue'
 import { Icon } from '@iconify/vue'
@@ -62,7 +63,7 @@ function dauer(minuten) {
                 <td class="whitespace-nowrap">{{ dauer(antwort.minuten) }}</td>
                 <td class="text-right">
                   <a
-                    :href="`/api/antworten/pdf?id=${antwort.answer_id}`"
+                    :href="`${apiBasis}/antworten/pdf?id=${antwort.answer_id}`"
                     target="_blank"
                     class="btn btn-primary btn-sm text-sm whitespace-nowrap"
                     :aria-label="`Antwort öffnen: ${antwort.first_name} ${antwort.last_name}, ${antwort.aufgabe}`"
