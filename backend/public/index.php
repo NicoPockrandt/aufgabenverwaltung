@@ -83,6 +83,12 @@ try {
         case 'POST /api/antworten':
             antwortHochladen();
 
+        case 'GET /api/antworten':
+            antwortenAuflisten();
+
+        case 'GET /api/antworten/pdf':
+            antwortPdf();
+
         default:
             antwort(['fehler' => 'Endpunkt nicht gefunden'], 404);
     }

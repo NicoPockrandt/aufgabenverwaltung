@@ -9,18 +9,22 @@ const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB
 function aufgabenAuflisten(): never
 {
     anmeldungErforderlich();
+
+    // Keine Eingabe von außen, deshalb reicht query() ohne Platzhalter.
+    // Der JOIN holt zu jeder Aufgabe die passende Datei dazu.
     $aufgaben = Database::connection()->query('SELECT t.task_id, t.name, f.file_name, f.uploaded_at 
     FROM task t 
     JOIN task_file f ON f.task_file_id = t.task_file_id 
     ORDER BY t.task_id')
         ->fetchAll();
+
     antwort(['aufgaben' => $aufgaben]);
 }
 
 /** POST /api/aufgaben: neue Aufgabe mit PDF anlegen, nur für Admins */
 function aufgabeAnlegen(): never
 {
-    $admin = adminErforderlich();
+    $admin = adminErforderlich(); // die ID des Admins wird unten als Ersteller gespeichert
 
     // Dateien kommen nicht als JSON an, sondern über $_POST und $_FILES.
     $name = trim(feld($_POST, 'name'));
@@ -50,11 +54,7 @@ function aufgabeAnlegen(): never
         ]);
         $dateiId = (int) $db->lastInsertId(); // die ID, die die Datenbank gerade vergeben hat
 
-
-        // TODO 3: Die Aufgabe selbst speichern, wieder mit $db->prepare() und execute().
-        //         INSERT INTO task (name, creator_user_id, task_file_id)
-        //         VALUES (:name, :admin, :datei)
-        //         Werte: $name, $admin['user_id'] und $dateiId
+        // Erst jetzt die Aufgabe, weil sie die ID der Datei braucht.
         $speichern = $db->prepare('INSERT INTO task (name, creator_user_id, task_file_id)
                 VALUES (:name, :admin, :datei)');
         $speichern->execute([
@@ -77,19 +77,12 @@ function aufgabeAnlegen(): never
 function aufgabePdf(): never
 {
     // Diese Adresse öffnet der Browser direkt, deshalb Login-Seite statt JSON-Meldung.
-    if (aktuellerBenutzer() === null) {
-        header('Location: /login');
-        exit;
-    }
+    loginSeiteWennAbgemeldet();
+
     $id = (int) feld($_GET, 'id'); // was hinter ?id= in der Adresse steht
     $db = Database::connection();
 
-    // TODO 1: Die Datei zu dieser Aufgabe laden und in $datei speichern (eine Zeile oder false).
-    //         SELECT f.file_name, f.file_path
-    //         FROM task t
-    //         JOIN task_file f ON f.task_file_id = t.task_file_id
-    //         WHERE t.task_id = :id
-    //         - Die ID kommt von außen, also prepare() und execute()
+    // Die ID kommt von außen, deshalb prepare() mit Platzhalter.
     $abfrage = $db->prepare('SELECT f.file_name, f.file_path
                         FROM task t
                         JOIN task_file f ON f.task_file_id = t.task_file_id
@@ -97,19 +90,12 @@ function aufgabePdf(): never
     $abfrage->execute([
         'id' => $id
     ]);
-    $datei = $abfrage->fetch();
+    $datei = $abfrage->fetch(); // eine Zeile als Array oder false
 
     if ($datei === false) {
         antwort(['fehler' => 'Diese Aufgabe gibt es nicht.'], 404);
     }
 
-
-    // TODO 2: Abbrechen, wenn es die Aufgabe nicht gibt ($datei ist dann false).
-    //         - Antwort: ['fehler' => 'Diese Aufgabe gibt es nicht.'] mit Status 404
-
-
-    // Wenn TODO 1 und 2 fertig sind: diese Zeile löschen und die darunter aktivieren.
-    //antwort(['fehler' => 'Die PDF-Anzeige ist noch nicht fertig programmiert.'], 501);
     pdfSenden($datei['file_path'], $datei['file_name']);
 }
 

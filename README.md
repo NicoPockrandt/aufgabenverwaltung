@@ -42,6 +42,6 @@ Der Projektpfad darf kein `#` enthalten, sonst bricht Vite beim Bauen ab.
 
 - [x] 1. Grundgerüst: Startseite, Hell/Dunkel, Datenbank, API-Verbindung
 - [x] 2. Registrieren, Login, Rollen (mit Prüfung auf dem Server)
-- [ ] 3. Aufgaben ansehen und Antworten als PDF hochladen
+- [x] 3. Aufgaben ansehen und Antworten als PDF hochladen
 - [ ] 4. Admin: Aufgaben, Benutzer, Antworten, Statistik
 - [ ] 5. Tests nach dem Testplan von 2025, Abschluss

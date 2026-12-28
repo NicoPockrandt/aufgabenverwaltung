@@ -25,7 +25,7 @@ function registrieren(array $daten): never
         $fehler['nachname'] = 'Bitte einen Nachnamen mit höchstens 45 Zeichen eingeben.';
     }
 
-    // Beispiel für TODO 1: erst das Format prüfen, dann in der Datenbank nachsehen.
+    // Erst das Format prüfen, dann in der Datenbank nachsehen, ob es die Adresse schon gibt.
     if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 100) {
         $fehler['email'] = 'Bitte eine gültige E-Mail-Adresse eingeben.';
     } else {
@@ -37,39 +37,33 @@ function registrieren(array $daten): never
             $fehler['email'] = 'Diese E-Mail-Adresse ist bereits vergeben.';
         }
     }
-    // TODO 1: Username prüfen, nach dem Muster der E-Mail.
-    //         - nicht leer und höchstens 45 Zeichen
-    //         - noch nicht in der Tabelle user vorhanden
-    //         Meldung kommt in $fehler['username']
+
+    // Gleiches Vorgehen wie bei der E-Mail: erst die Länge, dann die Datenbank.
     if ($username === '' || mb_strlen($username) > 45) {
         $fehler['username'] = "Bitte einen Usernamen mit höchstens 45 Zeichen eingeben.";
     } else {
-        // Prepared Statement: Der Platzhalter :username trennt Befehl und Daten,
-        // deshalb kann niemand über das Formular eigenes SQL einschleusen.
         $abfrage = Database::connection()->prepare('SELECT 1 FROM user WHERE username = :username');
         $abfrage->execute(['username' => $username]);
         if ($abfrage->fetch() !== false) {
             $fehler['username'] = 'Dieser Username ist bereits vergeben.';
         }
     }
-    // TODO 2: Passwort prüfen.
-    //         - mindestens 8 und höchstens 72 Zeichen, Länge mit strlen($passwort)
-    //         Meldung kommt in $fehler['passwort']
+
+    // mb_strlen zählt Zeichen, strlen zählt Bytes. Die Obergrenze sind 72 Bytes,
+    // weil bcrypt (steckt hinter PASSWORD_DEFAULT) alles danach ignoriert.
     if (mb_strlen($passwort) < 8 || strlen($passwort) > 72) {
         $fehler['passwort'] = 'Bitte gib mindestens 8 Zeichen und höchsten 72 Zeichen ein.';
     }
+
+    // Alle Fehler auf einmal melden, damit man nicht Feld für Feld nachbessern muss.
     if ($fehler !== []) {
         antwort(['fehler' => 'Bitte prüfe deine Eingaben.', 'felder' => $fehler], 422);
     }
 
-    // TODO 3: Passwort hashen und das Ergebnis in $hash speichern.
-    //         Hilfe: password_hash($passwort, PASSWORD_DEFAULT)
+    // Nur den Hash speichern, nie das Passwort selbst. Aus dem Hash lässt es sich nicht zurückrechnen.
     $hash = password_hash($passwort, PASSWORD_DEFAULT);
 
-    // TODO 4: Benutzer speichern, wieder mit prepare() und execute().
-    //         INSERT INTO user (first_name, last_name, username, email, password)
-    //         VALUES (:vorname, :nachname, :username, :email, :hash)
-    //         Rolle und Registrierungsdatum setzt die Datenbank selbst.
+    // Rolle (User), Status (aktiv) und Registrierungsdatum setzt die Datenbank selbst.
     $speichern = Database::connection()->prepare(
         'INSERT INTO user (first_name, last_name, username, email, password)
         VALUES (:vorname, :nachname, :username, :email, :hash)'
@@ -82,7 +76,5 @@ function registrieren(array $daten): never
         'hash' => $hash
     ]);
 
-    // Wenn TODO 1 bis 4 fertig sind: diese Zeile löschen und die darunter aktivieren.
-    //antwort(['fehler' => 'Die Registrierung ist noch nicht fertig programmiert.'], 501);
     antwort(['meldung' => 'Dein Benutzerkonto wurde angelegt.'], 201);
 }

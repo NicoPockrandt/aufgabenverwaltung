@@ -2,6 +2,7 @@
 import { onMounted, ref, useTemplateRef } from 'vue'
 import { Icon } from '@iconify/vue'
 import api from '../api'
+import AdminNavi from '../components/AdminNavi.vue'
 import AufgabenListe from '../components/AufgabenListe.vue'
 import FormFeld from '../components/FormFeld.vue'
 
@@ -59,6 +60,7 @@ async function hochladen() {
 <template>
   <section class="mx-auto my-10 flex w-full max-w-5xl flex-col gap-8 px-4">
     <h1 class="text-3xl font-bold text-primary">Aufgabenverwaltung</h1>
+    <AdminNavi />
 
     <div class="grid items-start gap-8 lg:grid-cols-[2fr_3fr]">
       <!-- DaisyUI-Komponenten: aura, card, alert, fieldset, file-input, btn -->

@@ -15,11 +15,8 @@ function anmelden(array $daten): never
     $abfrage->execute(['email' => $email]);
     $benutzer = $abfrage->fetch();
 
-    // TODO 2: Abbrechen, wenn kein Benutzer gefunden wurde ODER das Passwort nicht stimmt.
-    //         - gefunden?         $benutzer === false
-    //         - Passwort richtig? password_verify($passwort, $benutzer['password'])
-    //         Beide Fälle bekommen dieselbe Antwort:
-    //         antwort(['fehler' => 'E-Mail oder Passwort ist falsch.'], 401);
+    // Beide Fälle bekommen absichtlich dieselbe Meldung: Sonst könnte man ausprobieren,
+    // welche E-Mail-Adressen ein Konto haben. password_verify vergleicht mit dem Hash.
     if($benutzer === false || !password_verify($passwort, $benutzer['password'])) {
         antwort(['fehler' => 'E-Mail oder Passwort ist falsch.'], 401);
     }
