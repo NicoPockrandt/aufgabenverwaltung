@@ -22,12 +22,11 @@ function antwortStarten(array $daten): never
     $db->prepare('INSERT IGNORE INTO answer (user_id, task_id) VALUES (:user, :aufgabe)')
         ->execute(['user' => $benutzer['user_id'], 'aufgabe' => $aufgabe['task_id']]);
 
-    // Was wurde schon abgegeben? LEFT JOIN, weil es am Anfang noch keine Datei gibt.
     $abfrage = $db->prepare(
-        'SELECT a.started_at, a.answer_at, f.answer_file_name
-         FROM answer a
-         LEFT JOIN answer_file f ON f.answer_id = a.answer_id
-         WHERE a.user_id = :user AND a.task_id = :aufgabe'
+        'SELECT a.answer_id, a.started_at, a.answer_at, f.answer_file_name
+        FROM answer a
+        LEFT JOIN answer_file f ON f.answer_id = a.answer_id
+        WHERE a.user_id = :user AND a.task_id = :aufgabe'
     );
     $abfrage->execute(['user' => $benutzer['user_id'], 'aufgabe' => $aufgabe['task_id']]);
 
@@ -109,9 +108,6 @@ function antwortenAuflisten(): never
     adminErforderlich();
     $db = Database::connection();
 
-    // Zwei JOINs, damit in der Liste Namen statt Nummern stehen.
-    // TIMESTAMPDIFF rechnet die Bearbeitungszeit in Minuten aus.
-    // answer_at IS NOT NULL: nur Abgegebenes, keine angefangenen Aufgaben.
     $antworten = $db->query('SELECT a.answer_id, a.answer_at, u.first_name, u.last_name, t.name AS aufgabe,
             TIMESTAMPDIFF(MINUTE, a.started_at, a.answer_at) AS minuten
             FROM answer a INNER JOIN user u ON a.user_id = u.user_id
@@ -122,27 +118,32 @@ function antwortenAuflisten(): never
     antwort(['antworten' => $antworten]);
 }
 
-/** GET /api/antworten/pdf?id=3: die PDF einer Antwort, nur für Admins */
+/** GET /api/antworten/pdf?id=3: die PDF einer Antwort, für Admins und den Besitzer */
 function antwortPdf(): never
 {
-    // Erst die Login-Prüfung, dann die Rechte: Ohne Login kommt die 401-Seite,
-    // Teilnehmer bekommen die 403-Seite. Sonst könnten sie die Nummer in der Adresse
-    // hochzählen und fremde Lösungen lesen.
+    // Ohne Login kommt die 401-Seite.
     loginSeiteWennAbgemeldet();
-    if (aktuellerBenutzer()['rolle'] !== 'Admin') {
-        fehlerSeite(403);
-    }
+    $benutzer = aktuellerBenutzer();
     $id = (int) feld($_GET, 'id'); // was hinter ?id= in der Adresse steht
     $db = Database::connection();
 
-    // Kein JOIN nötig: Die answer_id steht direkt in answer_file.
-    $abfrage = $db->prepare('SELECT answer_file_name, answer_file_path
-                         FROM answer_file
-                         WHERE answer_id = :id');
+    // JOIN, weil erst answer weiß, wem die Antwort gehört.
+    $abfrage = $db->prepare('SELECT af.answer_file_name, af.answer_file_path, a.user_id
+                         FROM answer_file af
+                         JOIN answer a ON af.answer_id = a.answer_id
+                         WHERE af.answer_id = :id');
     $abfrage->execute([
         'id' => $id
     ]);
     $datei = $abfrage->fetch();
+
+    // Admins dürfen alles, Teilnehmer nur ihre eigene Antwort. Eine fremde und eine nicht
+    // vorhandene Nummer ergeben beide 403, so verrät die Seite nicht, welche Nummern es gibt.
+    $istAdmin = $benutzer['rolle'] === 'Admin';
+    $istBesitzer = $datei !== false && (int) $datei['user_id'] === (int) $benutzer['user_id'];
+    if (!$istAdmin && !$istBesitzer) {
+        fehlerSeite(403);
+    }
 
     // Fehlerseite statt JSON, weil der Browser diese Adresse direkt öffnet.
     if ($datei === false) {

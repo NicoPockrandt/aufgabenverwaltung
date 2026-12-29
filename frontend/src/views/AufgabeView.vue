@@ -98,6 +98,16 @@ function zeitpunkt(wert) {
           </p>
           <p v-else class="opacity-80">Noch nichts abgegeben.</p>
 
+          <a
+            v-if="antwort.answer_at"
+            :href="`${apiBasis}/antworten/pdf?id=${antwort.answer_id}`"
+            target="_blank"
+            class="btn btn-outline btn-primary btn-sm self-start text-sm"
+          >
+            <Icon icon="tabler:external-link" width="18" />
+            Meine Antwort öffnen
+          </a>
+
           <div v-if="erfolg" role="status" class="alert alert-success text-base font-medium">
             <Icon icon="tabler:circle-check" width="24" />
             <span>{{ erfolg }}</span>
